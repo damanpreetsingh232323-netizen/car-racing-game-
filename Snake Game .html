@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>
+   
+</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    background:linear-gradient(135deg,#141E30,#243B55);
+    font-family:Arial,sans-serif;
+    color:white;
+}
+
+h1{
+    margin-bottom:15px;
+    color:#00ff99;
+    text-shadow:2px 2px 8px black;
+}
+
+#score{
+    font-size:24px;
+    color:yellow;
+}
+
+canvas{
+    background:#111;
+    border:4px solid #00ff99;
+    box-shadow:0 0 20px #00ff99;
+    margin:20px 0;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    background:#00ff99;
+    color:#000;
+    font-size:16px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#00cc77;
+}
+
+p{
+    margin-top:15px;
+    color:#ddd;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🐍 Snake Game</h1>
+
+<div>Score: <span id="score">0</span></div>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<button onclick="restartGame()">Restart Game</button>
+
+<p>Use Arrow Keys (↑ ↓ ← →) to Play</p>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const box = 20;
+const rows = canvas.width / box;
+
+let snake;
+let direction;
+let food;
+let score;
+let game;
+
+function initGame(){
+
+    snake = [{x:10*box,y:10*box}];
+
+    direction = "RIGHT";
+
+    score = 0;
+
+    document.getElementById("score").innerHTML = score;
+
+    createFood();
+
+    clearInterval(game);
+
+    game = setInterval(draw,120);
+}
+
+function createFood(){
+
+    food={
+        x:Math.floor(Math.random()*rows)*box,
+        y:Math.floor(Math.random()*rows)*box
+    };
+
+    while(snake.some(s=>s.x===food.x && s.y===food.y)){
+        food={
+            x:Math.floor(Math.random()*rows)*box,
+            y:Math.floor(Math.random()*rows)*box
+        };
+    }
+}
+
+document.addEventListener("keydown",changeDirection);
+
+function changeDirection(e){
+
+    if(e.key==="ArrowLeft" && direction!=="RIGHT")
+        direction="LEFT";
+
+    if(e.key==="ArrowUp" && direction!=="DOWN")
+        direction="UP";
+
+    if(e.key==="ArrowRight" && direction!=="LEFT")
+        direction="RIGHT";
+
+    if(e.key==="ArrowDown" && direction!=="UP")
+        direction="DOWN";
+}
+
+function collision(head,array){
+
+    for(let i=0;i<array.length;i++){
+
+        if(head.x===array[i].x && head.y===array[i].y){
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function draw(){
+
+    ctx.fillStyle="#111";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Draw Food
+    ctx.fillStyle="red";
+    ctx.beginPath();
+    ctx.arc(food.x+10,food.y+10,8,0,Math.PI*2);
+    ctx.fill();
+
+    // Draw Snake
+    for(let i=0;i<snake.length;i++){
+
+        ctx.fillStyle=(i===0)?"lime":"green";
+        ctx.fillRect(snake[i].x,snake[i].y,box,box);
+
+        ctx.strokeStyle="#000";
+        ctx.strokeRect(snake[i].x,snake[i].y,box,box);
+    }
+
+    let headX = snake[0].x;
+    let headY = snake[0].y;
+
+    if(direction==="LEFT") headX-=box;
+    if(direction==="RIGHT") headX+=box;
+    if(direction==="UP") headY-=box;
+    if(direction==="DOWN") headY+=box;
+
+    if(headX<0 || headY<0 || headX>=canvas.width || headY>=canvas.height){
+
+        gameOver();
+        return;
+    }
+
+    let newHead={x:headX,y:headY};
+
+    if(collision(newHead,snake)){
+
+        gameOver();
+        return;
+    }
+
+    if(headX===food.x && headY===food.y){
+
+        score++;
+
+        document.getElementById("score").innerHTML=score;
+
+        createFood();
+
+    }else{
+
+        snake.pop();
+    }
+
+    snake.unshift(newHead);
+}
+
+function gameOver(){
+
+    clearInterval(game);
+
+    setTimeout(()=>{
+        alert("Game Over!\n\nYour Score : "+score);
+    },100);
+}
+
+function restartGame(){
+
+    initGame();
+}
+
+initGame();
+
+</script>
+
+</body>
+</html>
